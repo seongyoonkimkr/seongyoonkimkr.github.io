@@ -240,6 +240,25 @@ let knockFootprintActive = false;
 let ignoreTapUntil = 0;
 let wheelLockUntil = 0;
 
+let layoutOverride = null;
+let touchScreen = false;
+
+const SHOW_DEBUG = false;
+
+// 터치스크린이거나, 세로로 긴 화면이거나, 폭이 좁으면 모바일 배치 사용
+function isMobile() {
+  if (layoutOverride === null) {
+    layoutOverride =
+      new URLSearchParams(window.location.search).get("layout") || "";
+    touchScreen = window.matchMedia("(pointer: coarse)").matches;
+  }
+
+  if (layoutOverride === "mobile") return true;
+  if (layoutOverride === "desktop") return false;
+
+  return touchScreen || width < height || width < 760;
+}
+
 let pageIndex = 0;
 let scrollPos = 0;
 
@@ -387,6 +406,37 @@ function draw() {
   if (cameraOpen) {
     drawCameraScreen();
   }
+
+  if (SHOW_DEBUG) drawDebugBadge();
+}
+
+// 확인용 표시
+function drawDebugBadge() {
+  push();
+
+  noStroke();
+  fill(0, 170);
+  rect(0, height - 22, 320, 22);
+
+  fill(255);
+  textFont("sans-serif");
+  textAlign(LEFT, CENTER);
+  textStyle(NORMAL);
+  textSize(11);
+  text(
+    (isMobile() ? "MOBILE " : "DESKTOP ") +
+      width +
+      "x" +
+      height +
+      "  tap " +
+      round(mouseX) +
+      "," +
+      round(mouseY),
+    8,
+    height - 11,
+  );
+
+  pop();
 }
 
 // ------------------------------------------
@@ -1442,7 +1492,7 @@ function getMenuY() {
 }
 
 function getSwitchW() {
-  return isMobile() ? min(220, width * 0.55) : min(160, width * 0.17);
+  return isMobile() ? getOptionW() : min(160, width * 0.17);
 }
 
 function getCharSize() {
@@ -2604,27 +2654,98 @@ function getDayCenter(L, firstDay, day) {
 }
 
 function getCalLayout() {
-  let W = min(width * 0.9, 1000);
-  let left = (width - W) / 2;
-  let calW = W * 0.6;
-  let cell = calW / 7;
-  let gridY = 215;
-  let saveY = gridY + durationOptions.length * PILL_STEP + 10;
+  let L = {};
 
-  return {
-    calX: left,
-    calW: calW,
-    cell: cell,
-    rowH: max(40, min(cell, (height - gridY - 40) / 6)),
-    monthY: 150,
-    weekY: 193,
-    gridY: gridY,
-    panelX: left + calW + W * 0.06,
-    panelW: min(W * 0.34, 280),
-    pillY: gridY,
-    saveY: saveY,
-    listY: saveY + 100,
-  };
+  if (isMobile()) {
+    // 모바일: 캘린더가 위, 통화 시간 옵션이 아래
+    let pad = 16;
+    let calW = width - pad * 2;
+    let cell = calW / 7;
+
+    L.titleY = 96;
+    L.calX = pad;
+    L.calW = calW;
+    L.cell = cell;
+    L.monthY = 146;
+    L.weekY = 178;
+    L.gridY = 196;
+    L.rowH = constrain((height - L.gridY - 330) / 6, 34, min(cell, 44));
+
+    let gridEnd = L.gridY + 6 * L.rowH;
+
+    L.dateX = width / 2;
+    L.dateY = gridEnd + 26;
+    L.hintX = width / 2;
+    L.hintY = gridEnd + 50;
+
+    // 옵션은 2열로 배치 (홀수 개면 마지막 하나는 가운데)
+    let gap = 10;
+    let bw = (calW - gap) / 2;
+    let bh = 38;
+    let step = 46;
+    let optY = gridEnd + 64;
+    let n = durationOptions.length;
+
+    L.opts = durationOptions.map((o, i) => {
+      let isLastSingle = i === n - 1 && n % 2 === 1;
+
+      return {
+        x: isLastSingle ? pad + (calW - bw) / 2 : pad + (i % 2) * (bw + gap),
+        y: optY + floor(i / 2) * step,
+        w: bw,
+        h: bh,
+      };
+    });
+
+    let saveY = optY + ceil(n / 2) * step + 4;
+
+    L.save = { x: pad, y: saveY, w: calW, h: 44 };
+    L.savedX = width / 2;
+    L.savedY = saveY + 58;
+    L.listX = pad;
+    L.listW = calW;
+    L.listY = saveY + 80;
+  } else {
+    // 데스크탑: 캘린더 왼쪽, 옵션 오른쪽
+    let W = min(width * 0.9, 1000);
+    let left = (width - W) / 2;
+    let calW = W * 0.6;
+    let cell = calW / 7;
+    let gridY = 215;
+    let panelX = left + calW + W * 0.06;
+    let panelW = min(W * 0.34, 280);
+    let saveY = gridY + durationOptions.length * PILL_STEP + 10;
+
+    L.titleY = 44;
+    L.calX = left;
+    L.calW = calW;
+    L.cell = cell;
+    L.monthY = 150;
+    L.weekY = 193;
+    L.gridY = gridY;
+    L.rowH = max(40, min(cell, (height - gridY - 40) / 6));
+
+    L.dateX = panelX + panelW / 2;
+    L.dateY = L.monthY;
+    L.hintX = panelX + panelW / 2;
+    L.hintY = L.weekY;
+
+    L.opts = durationOptions.map((o, i) => ({
+      x: panelX,
+      y: gridY + i * PILL_STEP,
+      w: panelW,
+      h: PILL_H,
+    }));
+
+    L.save = { x: panelX, y: saveY, w: panelW, h: 44 };
+    L.savedX = panelX + panelW / 2;
+    L.savedY = saveY + 62;
+    L.listX = panelX;
+    L.listW = panelW;
+    L.listY = saveY + 100;
+  }
+
+  return L;
 }
 
 function drawCalendarScreen() {
@@ -2643,7 +2764,7 @@ function drawCalendarScreen() {
   fill(INK);
   textStyle(BOLD);
   textSize(26);
-  text("CALL CALENDAR", width / 2, isMobile() ? 96 : 44);
+  text("CALL CALENDAR", width / 2, L.titleY);
 
   // 월 이동
   fill(INK);
@@ -2694,11 +2815,7 @@ function drawCalendarScreen() {
     }
   }
 
-  // ----- 오른쪽 기록 패널 -----
-  let px = L.panelX;
-  let pw = L.panelW;
-  let pcx = px + pw / 2;
-
+  // ----- 기록 패널 (선택한 날짜, 통화 시간 옵션, SAVE, 기록 목록) -----
   noStroke();
   textAlign(CENTER, CENTER);
 
@@ -2707,23 +2824,24 @@ function drawCalendarScreen() {
   textSize(18);
   text(
     selectedDateKey ? formatDateLabel(selectedDateKey) : "SELECT A DATE",
-    pcx,
-    L.monthY,
+    L.dateX,
+    L.dateY,
   );
 
   fill(MUTED);
   textStyle(NORMAL);
   textSize(11);
-  text("HOW LONG?", pcx, L.weekY);
+  text("HOW LONG?", L.hintX, L.hintY);
 
   for (let i = 0; i < durationOptions.length; i++) {
     let o = durationOptions[i];
+    let r = L.opts[i];
 
     drawPillButton(
-      px,
-      L.pillY + i * PILL_STEP,
-      pw,
-      PILL_H,
+      r.x,
+      r.y,
+      r.w,
+      r.h,
       o.label,
       700 + i,
       selectedDuration === o.minutes ? BG_BOTH_ON : BG_NORMAL,
@@ -2733,10 +2851,10 @@ function drawCalendarScreen() {
   let canSave = selectedDateKey !== "" && selectedDuration !== null;
 
   drawPillButton(
-    px,
-    L.saveY,
-    pw,
-    44,
+    L.save.x,
+    L.save.y,
+    L.save.w,
+    L.save.h,
     "SAVE",
     720,
     canSave ? BG_BOTH_ON : BG_NORMAL,
@@ -2750,7 +2868,7 @@ function drawCalendarScreen() {
     textAlign(CENTER, CENTER);
     textStyle(BOLD);
     textSize(12);
-    text("SAVED!", pcx, L.saveY + 62);
+    text("SAVED!", L.savedX, L.savedY);
   }
 
   // 선택한 날짜의 기록 목록
@@ -2762,7 +2880,7 @@ function drawCalendarScreen() {
     textAlign(CENTER, CENTER);
     textStyle(NORMAL);
     textSize(11);
-    text("LOGGED THIS DAY", pcx, L.listY);
+    text("LOGGED THIS DAY", L.listX + L.listW / 2, L.listY);
 
     for (let i = 0; i < list.length; i++) {
       let y = L.listY + 28 + i * 28;
@@ -2771,17 +2889,16 @@ function drawCalendarScreen() {
       textAlign(LEFT, CENTER);
       textStyle(BOLD);
       textSize(14);
-      text(durationLabel(list[i].minutes), px + 8, y);
+      text(durationLabel(list[i].minutes), L.listX + 8, y);
 
       fill(MUTED);
       textAlign(RIGHT, CENTER);
       textStyle(NORMAL);
       textSize(10);
-      text("DELETE", px + pw - 8, y);
+      text("DELETE", L.listX + L.listW - 8, y);
     }
   }
 
-  // 서버 연결이 안 될 때 안내
   // 안내 문구 (연결 오류는 빨간색)
   noStroke();
   textAlign(CENTER, CENTER);
@@ -2840,7 +2957,7 @@ function handleCalendarClick() {
   }
 
   // 이전 달 / 다음 달
-  if (dist(mouseX, mouseY, L.calX + 24, L.monthY) < 20) {
+  if (dist(mouseX, mouseY, L.calX + 24, L.monthY) < 24) {
     calMonth--;
 
     if (calMonth < 0) {
@@ -2851,7 +2968,7 @@ function handleCalendarClick() {
     return;
   }
 
-  if (dist(mouseX, mouseY, L.calX + L.calW - 24, L.monthY) < 20) {
+  if (dist(mouseX, mouseY, L.calX + L.calW - 24, L.monthY) < 24) {
     calMonth++;
 
     if (calMonth > 11) {
@@ -2869,7 +2986,7 @@ function handleCalendarClick() {
 
     if (
       key <= todayKey &&
-      dist(mouseX, mouseY, c.x, c.y) < min(L.cell, L.rowH) * 0.45
+      dist(mouseX, mouseY, c.x, c.y) < min(L.cell, L.rowH) * 0.5
     ) {
       selectedDateKey = key;
       return;
@@ -2878,7 +2995,9 @@ function handleCalendarClick() {
 
   // 통화 시간 선택
   for (let i = 0; i < durationOptions.length; i++) {
-    if (mouseInRect(L.panelX, L.pillY + i * PILL_STEP, L.panelW, PILL_H)) {
+    let r = L.opts[i];
+
+    if (mouseInRect(r.x, r.y, r.w, r.h)) {
       selectedDuration = durationOptions[i].minutes;
       return;
     }
@@ -2886,7 +3005,7 @@ function handleCalendarClick() {
 
   // SAVE
   if (
-    mouseInRect(L.panelX, L.saveY, L.panelW, 44) &&
+    mouseInRect(L.save.x, L.save.y, L.save.w, L.save.h) &&
     selectedDateKey !== "" &&
     selectedDuration !== null
   ) {
@@ -2904,9 +3023,9 @@ function handleCalendarClick() {
     let y = L.listY + 28 + i * 28;
 
     if (
-      mouseX > L.panelX + L.panelW - 70 &&
-      mouseX < L.panelX + L.panelW &&
-      abs(mouseY - y) < 14
+      mouseX > L.listX + L.listW - 80 &&
+      mouseX < L.listX + L.listW &&
+      abs(mouseY - y) < 18
     ) {
       deleteCallRecord(list[i].id);
       return;

@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DOOR'S OPEN</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+
+    <style>
+      /* ===== 색상 ===== */
+      :root {
+        --paper: #f5f3ed;
+        --ink: #39372f;
+        --muted: #8d897f;
+        --yellow: #ffe27a;
+        --font: "Klee One", "Noto Sans KR", sans-serif;
+        --blob: 22px 30px 24px 32px / 30px 22px 32px 24px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--font);
+        font-size: 17px;
+        line-height: 1.8;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      img {
+        max-width: 100%;
+        display: block;
+      }
+
+      /* ===== 건너뛰기 버튼 (항상 오른쪽 위) ===== */
+      .skip {
+        position: fixed;
+        top: 16px;
+        right: 16px;
+        z-index: 10;
+        padding: 6px 18px;
+        background: var(--paper);
+        color: var(--ink);
+        border: 3px solid var(--ink);
+        border-radius: 999px;
+        font-weight: 600;
+        font-size: 14px;
+        letter-spacing: 1px;
+        text-decoration: none;
+        line-height: 1.6;
+      }
+      .skip:hover {
+        background: var(--yellow);
+      }
+
+      /* ===== 맨 위: 제목 + 캐릭터 ===== */
+      .hero {
+        position: relative;
+        min-height: 100vh;
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 80px 24px 96px;
+        overflow: hidden;
+      }
+
+      .eyebrow {
+        margin: 0 0 12px;
+        font-size: 13px;
+        letter-spacing: 3px;
+        color: var(--muted);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(44px, 11vw, 112px);
+        line-height: 1.1;
+        letter-spacing: 2px;
+        font-weight: 600;
+      }
+      h1 span {
+        background: linear-gradient(transparent 62%, var(--yellow) 62%);
+        padding: 0 0.1em;
+      }
+
+      .subtitle {
+        margin: 18px 0 0;
+        font-size: clamp(12px, 2.2vw, 20px);
+        line-height: 1.5;
+      }
+
+      .duo {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: clamp(20px, 8vw, 96px);
+        margin-top: clamp(28px, 6vh, 56px);
+      }
+      .duo figure {
+        margin: 0;
+        text-align: center;
+      }
+      .duo img {
+        height: clamp(140px, 30vh, 280px);
+        width: auto;
+        margin: 0 auto;
+        animation: bob 3.2s ease-in-out infinite;
+      }
+      .duo figure:nth-child(2) img {
+        animation-delay: -1.6s;
+      }
+      .duo figcaption {
+        margin-top: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 3px;
+      }
+
+      @keyframes bob {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-8px);
+        }
+      }
+
+      .fp {
+        position: absolute;
+        width: clamp(40px, 6vw, 72px);
+        opacity: 0.7;
+        pointer-events: none;
+      }
+      .fp1 {
+        left: 8%;
+        top: 18%;
+        transform: rotate(-28deg);
+      }
+      .fp2 {
+        right: 9%;
+        top: 26%;
+        transform: rotate(35deg);
+      }
+      .fp3 {
+        left: 14%;
+        bottom: 14%;
+        transform: rotate(14deg);
+      }
+      .fp4 {
+        right: 12%;
+        bottom: 10%;
+        transform: rotate(-52deg);
+      }
+
+      .scroll-cue {
+        position: absolute;
+        bottom: 22px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 12px;
+        letter-spacing: 3px;
+        color: var(--muted);
+        animation: cue 1.8s ease-in-out infinite;
+      }
+      @keyframes cue {
+        0%,
+        100% {
+          transform: translate(-50%, 0);
+        }
+        50% {
+          transform: translate(-50%, 6px);
+        }
+      }
+
+      /* ===== 본문 ===== */
+      main {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      .block {
+        display: grid;
+        grid-template-columns: 190px 1fr;
+        gap: 24px 48px;
+        padding: 56px 0;
+        border-top: 1px solid #d9d5c9;
+      }
+      .block > div:first-child {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        align-content: flex-start;
+        gap: 4px 14px;
+      }
+      .label {
+        margin: 0;
+        line-height: 1;
+        font-size: 16px;
+        letter-spacing: 2px;
+        color: var(--muted);
+      }
+      h2 {
+        margin: 0;
+        font-size: 30px;
+        line-height: 1.3;
+        font-weight: 600;
+      }
+      .sub {
+        font-size: 14px;
+        letter-spacing: 2px;
+        color: var(--muted);
+        margin: 6px 0 0;
+      }
+
+      .body p {
+        margin: 0 0 1.2em;
+      }
+      .body p:last-child {
+        margin-bottom: 0;
+      }
+
+      /* 아래에서 위로 천천히 나타나기 */
+      .js .reveal {
+        opacity: 0;
+        transform: translateY(24px);
+        transition:
+          opacity 0.7s ease,
+          transform 0.7s ease;
+      }
+      .js .reveal.in {
+        opacity: 1;
+        transform: none;
+      }
+
+      /* ===== 영상 자리 ===== */
+      .video-slot {
+        position: relative;
+        aspect-ratio: 16 / 9;
+        border: 3px solid var(--ink);
+        border-radius: var(--blob);
+        overflow: hidden;
+        background: #fff;
+      }
+      .video-slot video,
+      .video-slot iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: #000;
+      }
+      .video-placeholder {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        color: var(--muted);
+        font-size: 15px;
+        letter-spacing: 3px;
+        text-align: center;
+      }
+      .video-placeholder b {
+        font-size: 22px;
+        color: var(--ink);
+        letter-spacing: 4px;
+      }
+      .video-slot:has(video, iframe) .video-placeholder {
+        display: none;
+      }
+
+      /* ===== 스크린샷 넘겨보기 ===== */
+      .carousel {
+        position: relative;
+      }
+      .carousel.mobile {
+        max-width: 340px;
+        margin: 0 auto;
+      }
+
+      .viewport {
+        overflow: hidden;
+        border: 3px solid var(--ink);
+        border-radius: var(--blob);
+        background: #fff;
+        touch-action: pan-y;
+        outline: none;
+      }
+      .viewport:focus-visible {
+        box-shadow: 0 0 0 4px var(--yellow);
+      }
+
+      .track {
+        display: flex;
+        transition: transform 0.45s cubic-bezier(0.3, 0.8, 0.3, 1);
+      }
+
+      .slide {
+        position: relative;
+        flex: 0 0 100%;
+        margin: 0;
+        aspect-ratio: 16 / 10;
+        display: flex;
+        flex-direction: column;
+      }
+      .mobile .slide {
+        aspect-ratio: 9 / 19;
+      }
+
+      .slide .shot {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+      }
+      /* 이미지가 없을 때 보이는 자리 표시 */
+      .slide .shot::before {
+        content: attr(data-label);
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--muted);
+        letter-spacing: 3px;
+        font-size: 15px;
+        background: repeating-linear-gradient(
+          45deg,
+          #fbfaf6,
+          #fbfaf6 12px,
+          #f3f0e7 12px,
+          #f3f0e7 24px
+        );
+      }
+      .slide img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: #fff;
+      }
+      .slide figcaption {
+        padding: 8px 16px;
+        font-size: 15px;
+        line-height: 1.5;
+        text-align: center;
+        border-top: 3px solid var(--ink);
+        background: var(--paper);
+      }
+
+      .nav {
+        position: absolute;
+        top: calc(50% - 22px);
+        width: 44px;
+        height: 44px;
+        border: 3px solid var(--ink);
+        border-radius: 50%;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 20px;
+        line-height: 1;
+        cursor: pointer;
+        z-index: 2;
+      }
+      .nav:hover {
+        background: var(--yellow);
+      }
+      .nav.prev {
+        left: -22px;
+      }
+      .nav.next {
+        right: -22px;
+      }
+
+      .dots {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        margin-top: 16px;
+      }
+      .dots button {
+        width: 14px;
+        height: 14px;
+        padding: 0;
+        border: 3px solid var(--ink);
+        border-radius: 50%;
+        background: transparent;
+        cursor: pointer;
+      }
+      .dots button[aria-current="true"] {
+        background: var(--ink);
+      }
+      .counter {
+        margin: 0 0 0 10px;
+        font-size: 13px;
+        letter-spacing: 2px;
+        color: var(--muted);
+      }
+
+      .carousel.single .nav,
+      .carousel.single .dots {
+        display: none;
+      }
+
+      /* ===== 앱으로 들어가는 버튼 ===== */
+      .enter {
+        position: relative;
+        text-align: center;
+        padding: 96px 24px 120px;
+        border-top: 1px solid #d9d5c9;
+      }
+      .enter p {
+        margin: 0 0 28px;
+        font-size: 22px;
+      }
+      .enter a {
+        display: inline-block;
+        padding: 14px 48px;
+        background: var(--yellow);
+        color: var(--ink);
+        border: 3px solid var(--ink);
+        border-radius: 999px;
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: 3px;
+        text-decoration: none;
+        transition: transform 0.15s ease;
+      }
+      .enter a:hover {
+        transform: translateY(-3px) rotate(-1deg);
+      }
+      .enter small {
+        display: block;
+        margin-top: 28px;
+        color: var(--muted);
+        letter-spacing: 3px;
+        font-size: 12px;
+      }
+
+      /* ===== 좁은 화면 ===== */
+      @media (max-width: 760px) {
+        body {
+          font-size: 16px;
+        }
+        .block {
+          grid-template-columns: 1fr;
+          padding: 40px 0;
+          gap: 16px;
+        }
+        h2 {
+          font-size: 26px;
+        }
+        .fp1 {
+          left: 6%;
+          top: 10%;
+        }
+        .fp2 {
+          display: none;
+        }
+        .fp3 {
+          left: 10%;
+          bottom: 12%;
+        }
+        .fp4 {
+          right: 10%;
+          bottom: 8%;
+        }
+        .nav.prev {
+          left: -10px;
+        }
+        .nav.next {
+          right: -10px;
+        }
+        .nav {
+          width: 40px;
+          height: 40px;
+          top: calc(50% - 20px);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .duo img,
+        .scroll-cue {
+          animation: none;
+        }
+        .js .reveal {
+          opacity: 1;
+          transform: none;
+          transition: none;
+        }
+        .track {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- 언제든 앱으로 바로 가는 버튼 -->
+    <a class="skip" href="index.html">SKIP →</a>
+
+    <!-- ================= 맨 위: 제목 + 캐릭터 ================= -->
+    <header class="hero">
+      <img class="fp fp1" src="footprint.png" alt="" onerror="this.remove()" />
+      <img class="fp fp2" src="footprint.png" alt="" onerror="this.remove()" />
+      <img class="fp fp3" src="footprint.png" alt="" onerror="this.remove()" />
+      <img class="fp fp4" src="footprint.png" alt="" onerror="this.remove()" />
+
+      <p class="eyebrow">INTERACTIVE DESIGN(2)</p>
+
+      <h1><span>KNOCK KNOCK</span></h1>
+      <p class="subtitle">메신저 대신 방문 앞 팻말처럼 사용하는 웹앱</p>
+
+      <div class="duo">
+        <figure>
+          <img src="my_character.png" alt="SEONGYOON 캐릭터" />
+          <figcaption>SEONGYOON</figcaption>
+        </figure>
+        <figure>
+          <img src="friend_character.png" alt="HEESEO 캐릭터" />
+          <figcaption>HEESEO</figcaption>
+        </figure>
+      </div>
+
+      <div class="scroll-cue">SCROLL ↓</div>
+    </header>
+
+    <main>
+      <!-- ================= 대상 ================= -->
+      <section class="block reveal">
+        <div>
+          <p class="label">01</p>
+          <h2>대상</h2>
+        </div>
+        <div class="body">
+          <p>
+            희서라는 8년지기 친구와 내가 이 웹앱의 대상이다. 통화를 가장 자주
+            하는 친한 친구 사이다.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 맥락 ================= -->
+      <section class="block reveal">
+        <div>
+          <p class="label">02</p>
+          <h2>맥락</h2>
+        </div>
+        <div class="body">
+          <p>
+            통화를 가장 자주 하고 시시콜콜한 이야기까지 다 나누는 사이이지만,
+            서로 부재중 전화에 대해 콜백을 남기지 않는 성향이 강하다. 전화를
+            달라고 메시지를 남길 수도 있지만, 평소 수다를 떨기 위한 목적으로
+            통화를 하는 것이 전부이기 때문에 전화를 달라고 메시지를 남기는 것이
+            민망할 정도라는 점을 착안하여 서로에게 부담없이 통화가 가능한지,
+            통화하고 싶은지 등의 상태를 표시한다.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 컨셉 ================= -->
+      <section class="block reveal">
+        <div>
+          <p class="label">03</p>
+          <h2>컨셉</h2>
+        </div>
+        <div class="body">
+          <p>
+            서로 다른 일상을 보내는 나와 나의 친구 희서가 각자의 현재 상태를
+            공유하고, 부담 없이 대화를 시작할 수 있도록 돕는 개인적인 소통
+            웹앱이다. 화면에 배치된 스위치를 켜면 상대방에게 지금 대화하고 싶은
+            마음을 전달할 수 있다. 두 사람의 스위치가 모두 켜지면 밝은
+            노란색으로 배경색이 바뀌며 서로 통화가 가능한 상황임을 시각적으로
+            보여준다.
+          </p>
+          <p>
+            교환학생을 떠날 예정인 점을 반영하여, 서로가 머물고 있는 지역의 현지
+            시각을 알 수 있다. 낮일 때는 밝은 화면, 밤일 때는 어두운 화면으로
+            유지된다. 통화를 하고 싶다거나 통화가 어려운 상황임을 알리기 위한
+            상태메시지를 선택할 수 있다. 이 이외에도 친구와 나 사이에만 사용되는
+            밈인 ‘정신병동에 입원하면 병동 친구들한테 기세워주게 피자 사들고
+            가는 우정’을 적용하여 친구가 곧 피자를 사들고 와야 할 만큼 힘든 일이
+            있다는 것을 알리는 “피자 먹기 직전이니 전화해줘”라는 문구를
+            선택하거나 직접 문구를 입력할 수도 있다. 웹캠을 통해 문을 노크하는
+            모션을 취하면 친구 캐릭터 주변에 발자국이 찍히며 머물다 간다는
+            의미를 남긴다.
+          </p>
+          <p>
+            캘린더를 통해 언제, 얼마나 통화를 했는지 표시할 수 있으며 일주일
+            이상 통화기록이 없을 경우 캐릭터들이 낯빛이 파래지는 모습을 볼 수
+            있다. 친구와 나는 주로 2시간을 통화하는 것이 기본이기 때문에 10분,
+            1시간, 2시간, 3시간, 4시간 이상의 옵션으로 표시할 수 있게 하였다.
+          </p>
+          <p>
+            친구 간의 관계, 서로의 상황을 편하게 표시하고 확인할 수 있는 웹이다
+            보니 손으로 그린 듯한 캐릭터 일러스트와 손글씨 같은 폰트를
+            사용하였다.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 사용 영상 ================= -->
+      <section class="block reveal">
+        <div>
+          <p class="label">04</p>
+          <h2>사용 영상</h2>
+        </div>
+        <div class="body">
+          <!--
+          ★ 영상 넣는 법: 아래 둘 중 하나를 .video-slot 안에 붙여넣으세요.
+          (영상을 넣으면 자리 표시 문구는 자동으로 사라져요)
+
+          (A) 영상 파일을 폴더에 넣었을 때 (예: demo.mp4)
+          <video controls playsinline preload="metadata" src="demo.mp4"></video>
+
+          (B) 유튜브 링크를 쓸 때 (VIDEO_ID를 영상 주소의 v= 뒤 글자로 바꾸세요)
+          <iframe src="https://www.youtube.com/embed/VIDEO_ID" title="사용 영상" allowfullscreen></iframe>
+        -->
+          <div class="video-slot">
+            <div class="video-placeholder">
+              <b>VIDEO</b>
+              <span>사용 영상이 들어갈 자리</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 스크린 (데스크탑) ================= -->
+      <section class="block reveal">
+        <div>
+          <p class="label">05</p>
+          <h2>스크린</h2>
+          <p class="sub">DESKTOP</p>
+        </div>
+        <div class="body">
+          <!--
+          ★ 스크린샷 추가/삭제: <figure class="slide"> ... </figure> 한 덩어리가 한 장이에요.
+          복사해서 붙이면 장수가 늘어나요. src는 screens 폴더의 파일 이름으로 맞추세요.
+        -->
+          <div
+            class="carousel"
+            aria-roledescription="carousel"
+            aria-label="데스크탑 화면"
+          >
+            <div class="viewport" tabindex="0">
+              <div class="track">
+                <figure class="slide">
+                  <div class="shot" data-label="DESKTOP 1">
+                    <img
+                      src="screens/desktop-1.png"
+                      alt="사용자와 지역을 설정하는 홈 화면"
+                      onerror="this.remove()"
+                    />
+                  </div>
+                  <figcaption>사용자와 지역을 설정하는 홈 화면</figcaption>
+                </figure>
+                <figure class="slide">
+                  <div class="shot" data-label="DESKTOP 2">
+                    <img
+                      src="screens/desktop-2.png"
+                      alt="상태 메시지를 선택한 화면"
+                      onerror="this.remove()"
+                    />
+                  </div>
+                  <figcaption>상태 메시지를 선택한 화면</figcaption>
+                </figure>
+                <figure class="slide">
+                  <div class="shot" data-label="DESKTOP 3">
+                    <img
+                      src="screens/desktop-3.png"
+                      alt="노크하여 친구 주변에 발자국을 남긴 화면"
+                      onerror="this.remove()"
+                    />
+                  </div>
+                  <figcaption>
+                    노크하여 친구 주변에 발자국을 남긴 화면
+                  </figcaption>
+                </figure>
+                <figure class="slide">
+                  <div class="shot" data-label="DESKTOP 4">
+                    <img
+                      src="screens/desktop-4.png"
+                      alt="서로 다른 시차에 머무는 상황을 표현한 화면"
+                      onerror="this.remove()"
+                    />
+                  </div>
+                  <figcaption>
+                    서로 다른 시차에 머무는 상황을 표현한 화면
+                  </figcaption>
+                </figure>
+                <figure class="slide">
+                  <div class="shot" data-label="DESKTOP 5">
+                    <img
+                      src="screens/desktop-5.png"
+                      alt="서로 통화가 가능한 상황을 표현한 노란 화면"
+                      onerror="this.remove()"
+                    />
+                  </div>
+                  <figcaption>
+                    서로 통화가 가능한 상황을 표현한 노란 화면
+                  </figcaption>
+                </figure>
+                <figure class="slide">
+                  <div class="shot" data-label="DESKTOP 6">
+                    <img
+                      src="screens/desktop-6.png"
+                      alt="일주일 이상 통화하지 못해 파란 얼굴이 된 캐릭터"
+                      onerror="this.remove()"
+                    />
+                  </div>
+                  <figcaption>
+                    일주일 이상 통화하지 못했음을 나타내는 파란 얼굴의 캐릭터
+                  </figcaption>
+                </figure>
+                <figure class="slide">
+                  <div class="shot" data-label="DESKTOP 7">
+                    <img
+                      src="screens/desktop-7.png"
+                      alt="통화 기록 캘린더"
+                      onerror="this.remove()"
+                    />
+                  </div>
+                  <figcaption>통화 기록 캘린더</figcaption>
+                </figure>
+              </div>
+            </div>
+            <button class="nav prev" aria-label="이전 화면">←</button>
+            <button class="nav next" aria-label="다음 화면">→</button>
+            <div class="dots"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 수정사항 ================= -->
+      <section class="block reveal">
+        <div>
+          <p class="label">06</p>
+          <h2>수정사항</h2>
+        </div>
+        <div class="body">
+          <p>
+            친구와 나는 주로 과제를 하는 늦은 저녁에 통화를 하기 때문에 서로의
+            상황을 알 수 있는 것은 데스크탑용 웹사이트가 적합하다고 생각하여
+            데스크탑을 전제로 제작하였으나, 과제를 하지 않는 상황에서도 통화하기
+            때문에 모바일 웹에 맞추어 화면을 수정하였다. 기존에 좌우에 배치하던
+            캐릭터를 위아래로 스크롤하면 보일 수 있게 하였다. 사용자가 누구인지
+            설정하면 상대방의 캐릭터와 메시지, 상태가 먼저 보이고, 아래로
+            스크롤하면 자신의 캐릭터가 보이고 메시지, 상태 스위치를 선택할 수
+            있다.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= 스크린 (모바일) ================= -->
+      <section class="block reveal">
+        <div>
+          <p class="label">07</p>
+          <h2>스크린</h2>
+          <p class="sub">MOBILE</p>
+        </div>
+        <div class="body">
+          <div
+            class="carousel mobile"
+            aria-roledescription="carousel"
+            aria-label="모바일 화면"
+          >
+            <div class="viewport" tabindex="0">
+              <div class="track">
+                <figure class="slide">
+                  <div class="shot" data-label="MOBILE 1">
+                    <img
+                      src="screens/mobile-1.png"
+                      alt="모바일 화면 1"
+                      onerror="this.remove()"
+                    />
+                  </div>
+                  <figcaption>상대방 캐릭터가 먼저 보여요</figcaption>
+                </figure>
+                <figure class="slide">
+                  <div class="shot" data-label="MOBILE 2">
+                    <img
+                      src="screens/mobile-2.png"
+                      alt="모바일 화면 2"
+                      onerror="this.remove()"
+                    />
+                  </div>
+                  <figcaption>아래로 스크롤하면 내 캐릭터가 나와요</figcaption>
+                </figure>
+                <figure class="slide">
+                  <div class="shot" data-label="MOBILE 3">
+                    <img
+                      src="screens/mobile-3.png"
+                      alt="모바일 화면 3"
+                      onerror="this.remove()"
+                    />
+                  </div>
+                  <figcaption>상태 메시지 선택</figcaption>
+                </figure>
+                <figure class="slide">
+                  <div class="shot" data-label="MOBILE 4">
+                    <img
+                      src="screens/mobile-4.png"
+                      alt="모바일 화면 4"
+                      onerror="this.remove()"
+                    />
+                  </div>
+                  <figcaption>모바일 캘린더</figcaption>
+                </figure>
+              </div>
+            </div>
+            <button class="nav prev" aria-label="이전 화면">←</button>
+            <button class="nav next" aria-label="다음 화면">→</button>
+            <div class="dots"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= 앱으로 들어가기 ================= -->
+    <section class="enter reveal">
+      <p>이제 직접 노크해볼까요?</p>
+      <a href="index.html">ENTER →</a>
+      <small>SEONGYOON × HEESEO</small>
+    </section>
+
+    <script>
+      // ===== 스크린샷 넘겨보기 =====
+      document.querySelectorAll(".carousel").forEach(function (root) {
+        var viewport = root.querySelector(".viewport");
+        var track = root.querySelector(".track");
+        var slides = root.querySelectorAll(".slide");
+        var dotsBox = root.querySelector(".dots");
+        var prev = root.querySelector(".prev");
+        var next = root.querySelector(".next");
+        var n = slides.length;
+        var index = 0;
+
+        if (n <= 1) root.classList.add("single");
+
+        var dots = [];
+        for (var i = 0; i < n; i++) {
+          (function (k) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.setAttribute("aria-label", k + 1 + "번째 화면");
+            b.addEventListener("click", function () {
+              go(k);
+            });
+            dotsBox.appendChild(b);
+            dots.push(b);
+          })(i);
+        }
+
+        var counter = document.createElement("p");
+        counter.className = "counter";
+        dotsBox.appendChild(counter);
+
+        function go(k) {
+          index = (k + n) % n;
+          track.style.transform = "translateX(" + -index * 100 + "%)";
+          dots.forEach(function (d, j) {
+            d.setAttribute("aria-current", j === index ? "true" : "false");
+          });
+          counter.textContent = index + 1 + " / " + n;
+        }
+
+        prev.addEventListener("click", function () {
+          go(index - 1);
+        });
+        next.addEventListener("click", function () {
+          go(index + 1);
+        });
+
+        viewport.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowLeft") {
+            go(index - 1);
+            e.preventDefault();
+          }
+          if (e.key === "ArrowRight") {
+            go(index + 1);
+            e.preventDefault();
+          }
+        });
+
+        // 손가락/마우스로 밀어서 넘기기
+        var startX = null;
+        viewport.addEventListener("pointerdown", function (e) {
+          startX = e.clientX;
+        });
+        viewport.addEventListener("pointerup", function (e) {
+          if (startX === null) return;
+          var dx = e.clientX - startX;
+          startX = null;
+          if (Math.abs(dx) > 40) go(index + (dx < 0 ? 1 : -1));
+        });
+        viewport.addEventListener("pointercancel", function () {
+          startX = null;
+        });
+
+        go(0);
+      });
+
+      // ===== 스크롤하면 천천히 나타나기 =====
+      var items = document.querySelectorAll(".reveal");
+
+      if ("IntersectionObserver" in window) {
+        var io = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (en) {
+              if (en.isIntersecting) {
+                en.target.classList.add("in");
+                io.unobserve(en.target);
+              }
+            });
+          },
+          { threshold: 0.12 },
+        );
+
+        items.forEach(function (el) {
+          io.observe(el);
+        });
+      } else {
+        items.forEach(function (el) {
+          el.classList.add("in");
+        });
+      }
+    </script>
+  </body>
+</html>
