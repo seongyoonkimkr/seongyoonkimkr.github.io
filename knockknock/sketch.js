@@ -1,13 +1,3 @@
-// ==========================================
-// DOOR'S OPEN
-// Pencil Drawing Version
-// p5.js 2.x + Teachable Machine
-// ==========================================
-
-// ------------------------------------------
-// 1. 기본 설정
-// ------------------------------------------
-
 const BG_NORMAL = "#F5F3ED";
 const BG_BOTH_ON = "#fff6bd";
 // 낮 / 밤 글자색 (INK = 진한 글자와 선, MUTED = 흐린 글자)
@@ -291,6 +281,8 @@ async function setup() {
   createCitySelects();
   loadCallRecords();
   setInterval(loadCallRecords, SYNC_INTERVAL);
+  setInterval(pullState, STATE_PULL_INTERVAL);
+  setInterval(pushIfChanged, STATE_PUSH_INTERVAL);
   positionCitySelects();
 
   // 밤에 쓸 흰 윤곽선 캐릭터 만들기
@@ -1000,6 +992,8 @@ function mousePressed() {
       abs(mouseX - getSideX(side)) < switchW / 2 + 15 &&
       abs(ly - switchY) < 50
     ) {
+      if (dbUrl !== "" && userRole !== null && side !== userRole) return;
+
       if (side === 0) {
         myStatus = !myStatus;
 
@@ -1731,9 +1725,9 @@ function handleMessageMenuClick() {
   let optW = getOptionW();
 
   for (let side = 0; side < 2; side++) {
-    let x = getSideX(side);
+    if (dbUrl !== "" && userRole !== null && side !== userRole) continue;
 
-    // 모바일은 페이지가 움직이니까 이 페이지 기준 y로 바꿔요
+    let x = getSideX(side);
     let ly = mouseY - getPageTop(side);
 
     // 펼쳐져 있으면 옵션 클릭 확인
@@ -3399,4 +3393,204 @@ function getPaleTint() {
     color(PALE_COLOR[0], PALE_COLOR[1], PALE_COLOR[2]),
     getPaleAmount(),
   );
+}
+
+// ------------------------------------------
+// 스위치 / 발자국 실시간 연동 (Firebase)
+// ------------------------------------------
+
+const STATE_PULL_INTERVAL = 2000; // 상대 상태를 가져오는 간격 (밀리초)
+const STATE_PUSH_INTERVAL = 300; // 내 상태가 바뀌었는지 확인하는 간격
+
+let stateReady = false; // 서버의 처음 상태를 한 번 가져왔는지
+let syncedUrl = null;
+let syncedRole = null;
+let lastStatusSig = "";
+let lastFootSig = "";
+let lastMsgSig = "";
+
+function getSideStatus(side) {
+  if (side === 0) return { on: myStatus, start: myStatusStart };
+  return { on: friendStatus, start: friendStatusStart };
+}
+
+function setSideStatus(side, on, start) {
+  if (side === 0) {
+    myStatus = on;
+    myStatusStart = start;
+  } else {
+    friendStatus = on;
+    friendStatusStart = start;
+  }
+}
+
+function checkSyncReset() {
+  if (syncedUrl !== dbUrl || syncedRole !== userRole) {
+    syncedUrl = dbUrl;
+    syncedRole = userRole;
+    stateReady = false;
+    lastStatusSig = "";
+    lastFootSig = "";
+    lastMsgSig = "";
+  }
+}
+
+function footKey(list) {
+  return list
+    .map((f) => [f.dir, f.dx, f.dy, f.angle, f.size].join(","))
+    .join("|");
+}
+
+function syncActive() {
+  return dbUrl !== "" && userRole !== null && screenMode !== "select";
+}
+
+async function sendState(key, value) {
+  try {
+    let res = await fetch(dbUrl + "/state/" + key + ".json", {
+      method: "PUT",
+      body: JSON.stringify(value),
+    });
+
+    if (!res.ok) throw new Error("HTTP " + res.status);
+
+    return true;
+  } catch (e) {
+    console.error("State save error:", e);
+    return false;
+  }
+}
+
+function pushIfChanged() {
+  checkSyncReset();
+
+  if (!syncActive() || !stateReady) return;
+
+  let me = userRole;
+  let st = getSideStatus(me);
+  let statusSig = st.on + "/" + st.start;
+
+  if (statusSig !== lastStatusSig) {
+    lastStatusSig = statusSig;
+
+    sendState("s" + me, { on: st.on, start: st.start }).then((ok) => {
+      if (!ok) lastStatusSig = "";
+    });
+  }
+
+  // 내 말풍선
+  let msgSig = messages[me] + "/" + messageStart[me];
+
+  if (msgSig !== lastMsgSig) {
+    lastMsgSig = msgSig;
+
+    sendState("m" + me, { text: messages[me], start: messageStart[me] }).then(
+      (ok) => {
+        if (!ok) lastMsgSig = "";
+      },
+    );
+  }
+
+  let writeSide = getKnockTargetSide();
+  let footSig = footKey(footprints[writeSide]);
+
+  if (footSig !== lastFootSig) {
+    lastFootSig = footSig;
+
+    sendState("f" + writeSide, footprints[writeSide]).then((ok) => {
+      if (!ok) lastFootSig = "";
+    });
+  }
+}
+
+async function pullState() {
+  checkSyncReset();
+
+  if (!syncActive() || document.hidden) return;
+
+  try {
+    let res = await fetch(dbUrl + "/state.json");
+
+    if (!res.ok) throw new Error("HTTP " + res.status);
+
+    let data = (await res.json()) || {};
+    let me = userRole;
+    let writeSide = getKnockTargetSide();
+
+    for (let side = 0; side < 2; side++) {
+      if (side === me && stateReady) continue;
+
+      let s = data["s" + side];
+      let on = false;
+      let start = 0;
+
+      if (s && s.on && typeof s.start === "number") {
+        if (Date.now() - s.start < SIGNAL_DURATION) {
+          on = true;
+          start = s.start;
+        }
+      }
+
+      setSideStatus(side, on, start);
+
+      if (side === me) {
+        lastStatusSig = on + "/" + start;
+      }
+    }
+
+    for (let side = 0; side < 2; side++) {
+      if (side === writeSide && stateReady) continue;
+
+      let raw = data["f" + side];
+      let list = raw
+        ? Object.values(raw).filter(
+            (f) => f && typeof f.dx === "number" && typeof f.dy === "number",
+          )
+        : [];
+
+      if (footKey(list) !== footKey(footprints[side])) {
+        footprints[side] = list;
+      }
+
+      if (side === writeSide) {
+        lastFootSig = footKey(footprints[writeSide]);
+      }
+    }
+
+    for (let side = 0; side < 2; side++) {
+      // 내 쪽 말풍선은 처음 한 번만 서버 값을 가져오고, 그 뒤로는 내 화면이 기준
+      if (side === me && stateReady) continue;
+
+      let m = data["m" + side];
+      let text = "";
+      let start = 0;
+
+      if (
+        m &&
+        typeof m.text === "string" &&
+        m.text !== "" &&
+        typeof m.start === "number" &&
+        Date.now() - m.start < MESSAGE_DURATION
+      ) {
+        text = m.text;
+        start = m.start;
+      }
+
+      // 새로 받은 한글 글자를 미리 불러오기
+      if (text !== "" && messages[side] !== text) {
+        document.fonts.load('700 16px "' + FONT_KO + '"', text);
+      }
+
+      messages[side] = text;
+      messageStart[side] = start;
+
+      if (side === me) {
+        lastMsgSig = text + "/" + start;
+      }
+    }
+
+    stateReady = true;
+  } catch (e) {
+    console.error("State load error:", e);
+  }
 }
