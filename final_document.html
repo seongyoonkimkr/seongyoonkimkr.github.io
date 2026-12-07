@@ -640,21 +640,20 @@
           <h2>사용 영상</h2>
         </div>
         <div class="body">
-          <!--
-          ★ 영상 넣는 법: 아래 둘 중 하나를 .video-slot 안에 붙여넣으세요.
-          (영상을 넣으면 자리 표시 문구는 자동으로 사라져요)
-
-          (A) 영상 파일을 폴더에 넣었을 때 (예: demo.mp4)
-          <video controls playsinline preload="metadata" src="demo.mp4"></video>
-
-          (B) 유튜브 링크를 쓸 때 (VIDEO_ID를 영상 주소의 v= 뒤 글자로 바꾸세요)
-          <iframe src="https://www.youtube.com/embed/VIDEO_ID" title="사용 영상" allowfullscreen></iframe>
-        -->
           <div class="video-slot">
-            <div class="video-placeholder">
-              <b>VIDEO</b>
-              <span>사용 영상이 들어갈 자리</span>
-            </div>
+            <iframe
+              src="https://www.youtube.com/embed/CrSm9ucWI5k"
+              title="KNOCK KNOCK 실사용 영상"
+              allow="
+                accelerometer;
+                autoplay;
+                clipboard-write;
+                encrypted-media;
+                gyroscope;
+                picture-in-picture;
+              "
+              allowfullscreen
+            ></iframe>
           </div>
         </div>
       </section>
@@ -808,7 +807,7 @@
                       onerror="this.remove()"
                     />
                   </div>
-                  <figcaption>상대방 캐릭터가 먼저 보여요</figcaption>
+                  <figcaption>사용자와 지역을 선택</figcaption>
                 </figure>
                 <figure class="slide">
                   <div class="shot" data-label="MOBILE 2">
@@ -818,7 +817,10 @@
                       onerror="this.remove()"
                     />
                   </div>
-                  <figcaption>아래로 스크롤하면 내 캐릭터가 나와요</figcaption>
+                  <figcaption>
+                    상대방의 캐릭터와 메시지가 뜨고, 아래로 스크롤하면 내 캐릭터
+                    화면으로 전환
+                  </figcaption>
                 </figure>
                 <figure class="slide">
                   <div class="shot" data-label="MOBILE 3">
@@ -828,7 +830,9 @@
                       onerror="this.remove()"
                     />
                   </div>
-                  <figcaption>상태 메시지 선택</figcaption>
+                  <figcaption>
+                    사용자 전원 스위치 켜면 노란 배경으로 변환
+                  </figcaption>
                 </figure>
                 <figure class="slide">
                   <div class="shot" data-label="MOBILE 4">
@@ -838,7 +842,7 @@
                       onerror="this.remove()"
                     />
                   </div>
-                  <figcaption>모바일 캘린더</figcaption>
+                  <figcaption>통화를 기록하는 캘린더</figcaption>
                 </figure>
               </div>
             </div>
