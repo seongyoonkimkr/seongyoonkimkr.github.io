@@ -52,8 +52,6 @@ let friendCharImg;
 
 // 말풍선 문구 옵션 (none = 말풍선 지우기, custom = 직접 입력)
 const messageOptions = ["none", "play", "busy", "urgent", "custom"];
-
-// 말풍선은 이 시간이 지나면 사라져요 (밀리초)
 const MESSAGE_DURATION = 60 * 60 * 1000;
 
 // [내 쪽, 친구 쪽]에서 선택한 문구. "" 이면 말풍선 없음
@@ -1471,7 +1469,6 @@ function getSwitchY() {
 
 // 메뉴 상자 중심 y
 function getMenuY() {
-  // 모바일: 목록이 위로 펼쳐지니까 아래 공간을 비워둘 필요가 없어요
   if (isMobile()) {
     return getSwitchY() - SWITCH_H / 2 - 12 - MENU_H / 2;
   }
@@ -1572,7 +1569,6 @@ function drawSpeechBubble(charX, charY, charSize, msg, dir, key) {
   let cx, cy;
 
   if (isMobile()) {
-    // 캐릭터 머리 위 (위쪽 글자들을 가리지 않게 아래로 눌러요)
     cx = constrain(charX, w / 2 + 8, width - w / 2 - 8);
 
     let bottom = max(charY - charSize / 2 - 24, getTopY() + 200 + h);
@@ -1661,7 +1657,6 @@ function drawMessageMenu(x, y, selected, isOpen, side) {
     1.5,
   );
 
-  // 문구를 고른 뒤에는 남은 시간을 보여줘요
   let label = selected === "" ? "SELECT" : getRemainingText(side);
 
   noStroke();
@@ -1672,7 +1667,6 @@ function drawMessageMenu(x, y, selected, isOpen, side) {
 
   text(label, x - 12, y);
 
-  // 오른쪽 작은 화살표 (펼쳐지는 방향에 맞춰 뒤집혀요)
   let ax = x + MENU_W / 2 - 33;
   let pointsDown = isMobile() ? isOpen : !isOpen;
 
@@ -2367,7 +2361,6 @@ function saveLocalRecords() {
 }
 
 async function loadCallRecords() {
-  // 링크가 없으면 이 브라우저에만 저장해요
   if (dbUrl === "") {
     try {
       callRecords = JSON.parse(localStorage.getItem("doorsOpenCalls") || "[]");
@@ -3254,8 +3247,6 @@ function chooseMessage(side, index) {
 
   if (id === "custom") {
     msg = askCustomMessage();
-
-    // 취소하거나 비워두면 그대로 둬요
     if (msg === "") return;
   }
 
@@ -3292,8 +3283,6 @@ function fontFor(str) {
   return /[\u3131-\u318E\uAC00-\uD7A3]/.test(str) ? FONT_KO : FONT_EN;
 }
 
-// 글자가 maxW 안에 들어오도록 글자 크기를 줄이기 (한글은 배율을 곱한 크기에서 시작)
-// 글자가 maxW 안에 들어오도록 글자 크기를 줄여요 (한글은 배율을 곱한 크기, 일반체)
 function fitTextSize(str, maxW, size) {
   let isKorean = fontFor(str) === FONT_KO;
 
@@ -3327,8 +3316,6 @@ function wrapText(str, maxW) {
 
     if (line !== "") lines.push(line);
     line = "";
-
-    // 한 단어가 너무 길면 글자 단위로 잘라요
     for (let ch of word) {
       if (textWidth(line + ch) > maxW && line !== "") {
         lines.push(line);
@@ -3360,7 +3347,6 @@ async function loadFonts() {
     document.fonts.load('700 16px "' + FONT_KO + '"', sample),
   ]);
 
-  // 3초가 지나도 안 되면 기본 글꼴로 시작해요
   let timeout = new Promise((resolve) => setTimeout(resolve, 3000));
 
   try {
